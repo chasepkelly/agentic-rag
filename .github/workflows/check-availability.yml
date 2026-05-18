@@ -1,0 +1,44 @@
+name: Check Fort Wilderness Availability
+
+on:
+  schedule:
+    # 7 AM and 7 PM US Eastern (DST-naive: uses UTC).
+    - cron: "0 11 * * *"
+    - cron: "0 23 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore dedupe state
+        uses: actions/cache/restore@v4
+        with:
+          path: .state
+          key: availability-state-${{ github.run_id }}
+          restore-keys: |
+            availability-state-
+
+      - name: Run availability check
+        env:
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+        run: python -m availability_checker --config config.yaml
+
+      - name: Save dedupe state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .state
+          key: availability-state-${{ github.run_id }}

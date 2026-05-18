@@ -1,0 +1,49 @@
+# Fort Wilderness availability checker — example config.
+# Copy to config.yaml and edit the FIXME values.
+
+resort:
+  name: "The Campsites at Disney's Fort Wilderness Resort"
+  # Disney's internal resort ID. Find by opening the booking page in your
+  # browser, opening DevTools → Network, and looking at the resort search
+  # request. Leaving this blank is fine until the real checker is wired up.
+  resort_id: "FIXME"
+
+# The outer date window to scan. The checker will look for any available
+# stay of length min_nights..max_nights that fits inside [start_date, end_date].
+search_window:
+  start_date: "2026-10-01"   # FIXME: earliest acceptable check-in
+  end_date:   "2026-11-30"   # FIXME: latest acceptable check-out
+  min_nights: 3
+  max_nights: 7
+
+# Room types to include. Empty list = any room type at this resort.
+# Examples for Fort Wilderness:
+#   - "Tent or Pop-up Campsite"
+#   - "Premium Campsite"
+#   - "Full Hook-Up Campsite"
+#   - "Cabin at Fort Wilderness Resort"
+room_types: []
+
+guests:
+  adults: 2
+  children: 0
+
+# Don't re-alert about the same exact (room type + dates) stay more often
+# than this many hours. Set to 0 to alert every time.
+alert_cooldown_hours: 24
+
+# Where to persist "already-alerted" state between runs.
+state_file: "./.state/seen.json"
+
+notifications:
+  email:
+    enabled: true
+    smtp_host: "smtp.gmail.com"
+    smtp_port: 587
+    smtp_user: "you@example.com"          # FIXME
+    # Name of the env var that holds the SMTP password. For GitHub Actions,
+    # set this as a repo secret of the same name.
+    smtp_password_env: "SMTP_PASSWORD"
+    from_addr: "you@example.com"          # FIXME
+    to_addrs:                             # FIXME
+      - "you@example.com"
